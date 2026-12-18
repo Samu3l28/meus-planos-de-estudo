@@ -109,6 +109,12 @@ li.proj+li,li+li.proj{border-top:0}
 .acoes button:hover{background:rgba(201,164,92,.28);box-shadow:0 0 12px rgba(201,164,92,.5)}
 .acoes button:focus-visible{outline:3px solid var(--co2);outline-offset:2px}
 [hidden]{display:none!important}
+.sons{flex:none;display:flex;gap:4px;margin-left:8px}
+.sons button{all:unset;box-sizing:border-box;display:grid;place-content:center;width:40px;height:40px;border-radius:6px;cursor:pointer;color:var(--mut);border:1px solid transparent}
+.sons button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sons button:hover{color:var(--ink);border-color:rgba(201,164,92,.35)}
+.sons button[aria-pressed=true]{color:var(--au);text-shadow:0 0 10px rgba(236,190,96,.5);border-color:rgba(201,164,92,.45);background:rgba(201,164,92,.10)}
+.sons button:focus-visible{outline:2px solid var(--au);outline-offset:2px}
 
 /* gamificacao soulslike */
 :root{--au:#e2bf6d;--au2:#f6e2a8}
@@ -183,6 +189,10 @@ p,li,.tx{font-family:"EB Garamond",Georgia,serif}
     <a href="#fullstack" data-v="fullstack">Full-stack</a>
     <a href="#itil" data-v="itil">ITIL e IA</a>
     <span class="almas" title="Almas: cada item concluído rende almas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 0 2 1 3 2 3-1-3 0-6 1-8z"/></svg><span id="almas">0</span> <small id="nivel">Nível 1</small></span>
+    <span class="sons">
+      <button type="button" id="b-som" aria-pressed="true" title="Efeitos sonoros" aria-label="Efeitos sonoros"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+      <button type="button" id="b-amb" aria-pressed="false" title="Som ambiente (vento e drone)" aria-label="Som ambiente"><svg viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h8"/></svg></button>
+    </span>
   </div>
 </nav>
 
@@ -456,6 +466,82 @@ function render(){
   const a=almas(); $("almas").textContent=a.toLocaleString("pt-BR"); $("nivel").textContent="Nível "+nivel(a);
 }
 
+/* sons sintetizados na hora com Web Audio (originais, sem arquivos) */
+const Som=(()=>{
+  let ctx=null,saida=null,eco=null,amb=null;
+  const lerPref=(k,p)=>{try{const v=localStorage.getItem(k);return v===null?p:v==="1"}catch(e){return p}};
+  let efeitos=lerPref("planos-som",true), ambiente=lerPref("planos-amb",false);
+  function iniciar(){
+    if(ctx)return ctx.state==="suspended"&&ctx.resume(),ctx;
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC)return null;
+    ctx=new AC(); saida=ctx.createGain(); saida.gain.value=.9; saida.connect(ctx.destination);
+    // reverberação de salão de pedra: resposta de impulso feita de ruído que decai
+    eco=ctx.createConvolver(); const n=ctx.sampleRate*3.2, ir=ctx.createBuffer(2,n,ctx.sampleRate);
+    for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}
+    eco.buffer=ir; const ge=ctx.createGain(); ge.gain.value=.55; eco.connect(ge).connect(saida);
+    return ctx;
+  }
+  function env(g,t,a,pico,dur){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pico,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+dur)}
+  function tom(f,t,dur,pico,tipo="sine",molhado=.5){
+    const o=ctx.createOscillator(),g=ctx.createGain(); o.type=tipo; o.frequency.value=f;
+    env(g,t,.008,pico,dur); o.connect(g); g.connect(saida);
+    const w=ctx.createGain(); w.gain.value=molhado; g.connect(w).connect(eco);
+    o.start(t); o.stop(t+dur+.05);
+  }
+  function ruido(dur){const b=ctx.createBuffer(1,ctx.sampleRate*dur,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=ctx.createBufferSource();s.buffer=b;return s}
+  function sino(base,t,vol){for(const [m,v] of [[1,1],[2.01,.45],[3.02,.22],[4.17,.12]])tom(base*m,t,1.6/m+.3,vol*v)}
+  const api={
+    get efeitos(){return efeitos}, get ambiente(){return ambiente},
+    marcar(){ if(!efeitos||!iniciar())return; const t=ctx.currentTime;
+      sino(659.25,t,.09); sino(987.77,t+.07,.05);
+      const r=ruido(.4),f=ctx.createBiquadFilter(),g=ctx.createGain(); f.type="highpass";f.frequency.value=6000; env(g,t,.01,.03,.4); r.connect(f).connect(g).connect(eco); r.start(t); },
+    desmarcar(){ if(!efeitos||!iniciar())return; const t=ctx.currentTime; tom(196,t,.25,.08,"triangle",.2); },
+    vitoria(){ if(!efeitos||!iniciar())return; const t=ctx.currentTime;
+      // impacto grave
+      const o=ctx.createOscillator(),g=ctx.createGain(); o.frequency.setValueAtTime(110,t); o.frequency.exponentialRampToValueAtTime(32,t+1.2);
+      env(g,t,.005,.7,1.8); o.connect(g).connect(saida); g.connect(eco); o.start(t); o.stop(t+2);
+      const r=ruido(1.5),lp=ctx.createBiquadFilter(),gr=ctx.createGain(); lp.type="lowpass"; lp.frequency.setValueAtTime(1800,t); lp.frequency.exponentialRampToValueAtTime(120,t+1.2);
+      env(gr,t,.003,.5,1.4); r.connect(lp).connect(gr).connect(saida); gr.connect(eco); r.start(t);
+      // coro sintetizado: acorde menor que cresce e se abre em maior
+      const notas=[110,164.81,220,261.63,329.63], fim=[110,164.81,220,277.18,329.63];
+      notas.forEach((fq,i)=>{for(const det of [-7,0,7]){
+        const v=ctx.createOscillator(),bp=ctx.createBiquadFilter(),gv=ctx.createGain();
+        v.type="sawtooth"; v.frequency.setValueAtTime(fq,t+.35); v.frequency.setValueAtTime(fim[i],t+2.4); v.detune.value=det+(Math.random()*6-3);
+        bp.type="bandpass"; bp.frequency.value=700+i*90; bp.Q.value=1.4;
+        gv.gain.setValueAtTime(0,t+.35); gv.gain.linearRampToValueAtTime(.022,t+1.6); gv.gain.setValueAtTime(.022,t+3.4); gv.gain.exponentialRampToValueAtTime(.0001,t+6);
+        v.connect(bp).connect(gv); gv.connect(saida); gv.connect(eco); v.start(t+.35); v.stop(t+6.1);
+      }});
+      sino(440,t+2.4,.06); },
+    reliquia(){ if(!efeitos||!iniciar())return; const t=ctx.currentTime;
+      [523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>sino(f,t+i*.11,.06)); },
+    fogueira(){ if(!efeitos||!iniciar())return; const t=ctx.currentTime;
+      for(let i=0;i<16;i++){const r=ruido(.05),f=ctx.createBiquadFilter(),g=ctx.createGain(),q=t+Math.random()*1.2;
+        f.type="bandpass"; f.frequency.value=1500+Math.random()*2500; env(g,q,.002,.05+Math.random()*.06,.06); r.connect(f).connect(g).connect(saida); r.start(q);}
+      const r=ruido(1.6),f=ctx.createBiquadFilter(),g=ctx.createGain(); f.type="lowpass"; f.frequency.value=500; env(g,t,.3,.05,1.6); r.connect(f).connect(g).connect(saida); r.start(t); },
+    setEfeitos(v){efeitos=v;try{localStorage.setItem("planos-som",v?"1":"0")}catch(e){} if(v)api.marcar()},
+    setAmbiente(v){ambiente=v;try{localStorage.setItem("planos-amb",v?"1":"0")}catch(e){}
+      if(!iniciar())return; const t=ctx.currentTime;
+      if(v&&!amb){
+        const g=ctx.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(1,t+3); g.connect(saida);
+        // vento: ruído num filtro que passeia devagar
+        const r=ruido(4); r.loop=true; const bp=ctx.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=500; bp.Q.value=.8;
+        const lfo=ctx.createOscillator(),lg=ctx.createGain(); lfo.frequency.value=.07; lg.gain.value=320; lfo.connect(lg).connect(bp.frequency);
+        const gv=ctx.createGain(); gv.gain.value=.05; r.connect(bp).connect(gv).connect(g); gv.connect(eco);
+        // drone grave e calmo
+        const ds=[55,82.41,110].map((f,i)=>{const o=ctx.createOscillator(),go=ctx.createGain();o.type=i?"sine":"triangle";o.frequency.value=f;o.detune.value=i*3;go.gain.value=[.05,.03,.015][i];o.connect(go).connect(g);go.connect(eco);o.start();return o});
+        r.start(); lfo.start(); amb={g,fontes:[r,lfo,...ds]};
+      }else if(!v&&amb){const a=amb;amb=null;a.g.gain.cancelScheduledValues(t);a.g.gain.setValueAtTime(a.g.gain.value,t);a.g.gain.linearRampToValueAtTime(0,t+1.2);setTimeout(()=>a.fontes.forEach(x=>{try{x.stop()}catch(e){}}),1400)}
+    }
+  };
+  return api;
+})();
+function botoesSom(){$("b-som").setAttribute("aria-pressed",Som.efeitos);$("b-amb").setAttribute("aria-pressed",Som.ambiente)}
+$("b-som").addEventListener("click",()=>{Som.setEfeitos(!Som.efeitos);botoesSom()});
+$("b-amb").addEventListener("click",()=>{Som.setAmbiente(!Som.ambiente);botoesSom()});
+botoesSom();
+// o navegador só deixa tocar depois de um clique: se o ambiente estava ligado, volta no primeiro clique
+if(Som.ambiente)addEventListener("pointerdown",()=>Som.setAmbiente(true),{once:true});
+
 function vitoria(f,fim,ver){
   const r=R[f.id];
   $("vit-sub").textContent=ver?"Relíquia":fim?"Jornada concluída":"Chefe derrotado";
@@ -465,8 +551,9 @@ function vitoria(f,fim,ver){
   const soma=fasesDe(planoDe[f.id]).filter(x=>x.id===f.id)[0].i.length*valor(f.id);
   $("vit-a").textContent=ver?`Obtida ao derrotar ${r.b}`:`+${soma.toLocaleString("pt-BR")} almas nesta etapa`;
   $("vit-loot").hidden=false; $("vit").hidden=false; $("vit-ok").focus();
+  ver?Som.reliquia():Som.vitoria();
 }
-function fecharVit(){$("vit").hidden=true}
+function fecharVit(){if(!$("vit").hidden)Som.fogueira();$("vit").hidden=true}
 function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),1700)}
 
 function status(t){for(const e of document.querySelectorAll(".salvo"))e.textContent=t}
@@ -492,8 +579,8 @@ document.addEventListener("change",e=>{
   render(); salvar(c.dataset.k,c.checked);
   if(c.checked){
     if(!antes&&completa(f))vitoria(f,fasesDe(planoDe[f.id]).every(completa));
-    else toast(`+${valor(f.id)} almas`);
-  }
+    else{toast(`+${valor(f.id)} almas`);Som.marcar()}
+  }else Som.desmarcar();
 });
 $("vit-ok").addEventListener("click",fecharVit);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("vit").hidden)fecharVit()});
