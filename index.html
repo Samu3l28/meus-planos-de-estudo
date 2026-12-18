@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Meus planos de estudo</title>
-<meta name="claude:search" content="Painel com dois planos de estudo: trilha para desenvolvedor júnior TypeScript full-stack e plano de ITIL v4 com IA e criação de agents. A tela inicial mostra o progresso de cada um e abre o plano escolhido, com fases, tópicos e entregas para marcar. Visual neon cyberpunk escuro, como um roadmap ou PDI em checklist.">
+<meta name="claude:search" content="Painel com dois planos de estudo: trilha para desenvolvedor júnior TypeScript full-stack e plano de ITIL v4 com IA e criação de agents. A tela inicial mostra o progresso de cada um e abre o plano escolhido, com fases, tópicos e entregas para marcar. Cada etapa é um chefe estilo soulslike: concluir rende almas, nível e uma relíquia surpresa. Visual neon cyberpunk escuro, como um roadmap gamificado.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#0d0a1c;--bg0:#0a0716;--ink:#efeaff;--ink2:#c9bff0;--mut:#9d92cc;--pale:#110c22;--line:#2e2650;--co:#b04dff;--co2:#22e6ff;--pk:#ff4fd8;--ok:#3dffa8}
 *{box-sizing:border-box;min-width:0}
@@ -109,6 +109,48 @@ li.proj+li,li+li.proj{border-top:0}
 .acoes button:hover{background:rgba(176,77,255,.28);box-shadow:0 0 12px rgba(176,77,255,.5)}
 .acoes button:focus-visible{outline:3px solid var(--co2);outline-offset:2px}
 [hidden]{display:none!important}
+
+/* gamificacao soulslike */
+:root{--au:#e2bf6d;--au2:#f6e2a8}
+.almas{margin-left:auto;flex:none;display:flex;align-items:center;gap:8px;padding:0 4px 0 12px;font:600 15px Cinzel,Georgia,serif;color:var(--au)}
+.almas svg{width:18px;height:18px;fill:var(--au)}
+.almas small{font:500 13px Inter,sans-serif;color:var(--mut)}
+.chefe{margin:-4px 0 12px;font-size:14px;color:var(--mut)}
+.chefe b{font:600 14px Cinzel,Georgia,serif;color:var(--au)}
+.fase.ok .chefe b{text-decoration:line-through;text-decoration-color:rgba(226,191,109,.5)}
+.reliq{margin-top:clamp(36px,5vw,56px)}
+.reliq h2{font:700 clamp(24px,3vw,30px)/1.1 Cinzel,Georgia,serif;color:var(--au);margin:0 0 4px}
+.reliq>p{margin:0 0 18px;color:var(--mut)}
+.slots{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+.slots button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:12px 6px;border-radius:10px;border:1px solid rgba(226,191,109,.25);background:rgba(10,7,22,.7);min-height:120px}
+.slots button:focus-visible{outline:2px solid var(--au)}
+.slots .ic{width:48px;height:48px;color:var(--au);filter:drop-shadow(0 0 8px rgba(226,191,109,.45))}
+.slots b{font:600 12.5px/1.25 Cinzel,Georgia,serif;color:var(--au2)}
+.slots small{font-size:13px;color:var(--mut);line-height:1.3}
+.slots .tranc{border-style:dashed;border-color:var(--line);cursor:default}
+.slots .tranc .ic{color:#3a3160;filter:none;display:grid;place-content:center;font:700 30px Cinzel,serif}
+.slots button:not(.tranc):hover{border-color:var(--au);box-shadow:0 0 16px rgba(226,191,109,.25)}
+.vit{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.9);display:grid;place-items:center;align-content:center;gap:28px;padding:24px 16px;text-align:center}
+.vit .faixa{width:100%;padding:28px 16px;background:linear-gradient(90deg,transparent,rgba(0,0,0,.95) 18%,rgba(0,0,0,.95) 82%,transparent);border-block:1px solid rgba(226,191,109,.25)}
+.vit .sub{margin:0 0 6px;font:600 15px Cinzel,Georgia,serif;color:#b9a77a}
+.vit h2{margin:0;font:700 clamp(30px,6vw,64px)/1.05 Cinzel,Georgia,serif;color:var(--au);text-shadow:0 0 24px rgba(226,191,109,.45);animation:surge 2.2s ease-out both}
+.loot{display:flex;gap:18px;align-items:center;text-align:left;max-width:560px;background:rgba(20,16,10,.85);border:1px solid rgba(226,191,109,.4);border-radius:12px;padding:18px 20px;animation:aparece .8s 1.3s ease-out both}
+.loot .ic{flex:none;width:72px;height:72px;color:var(--au);filter:drop-shadow(0 0 14px rgba(226,191,109,.6))}
+.loot .ic svg{width:100%;height:100%;display:block}
+.loot small{font-size:13px;color:#b9a77a}
+.loot h3{margin:2px 0 6px;font:700 21px/1.2 Cinzel,Georgia,serif;color:var(--au2)}
+.loot p{margin:0;color:#d9d0bb;font-size:15px;font-style:italic}
+.loot .ganho{margin-top:8px;font-style:normal;color:var(--au);font-weight:600}
+#vit-ok{animation:aparece .6s 2s ease-out both;font:600 16px Cinzel,Georgia,serif;min-height:48px;padding:0 24px;border-radius:8px;border:1px solid var(--au);background:rgba(226,191,109,.12);color:var(--au2);cursor:pointer}
+#vit-ok:hover{background:rgba(226,191,109,.24)}
+#vit-ok:focus-visible{outline:3px solid var(--au);outline-offset:3px}
+.toast{position:fixed;right:max(5vw,16px);bottom:24px;z-index:40;font:700 20px Cinzel,Georgia,serif;color:var(--au);text-shadow:0 0 12px rgba(226,191,109,.6);pointer-events:none;animation:sobe 1.6s ease-out both}
+@keyframes surge{0%{opacity:0;transform:scale(1.12)}35%{opacity:1}100%{opacity:1;transform:scale(1)}}
+@keyframes aparece{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes sobe{0%{opacity:0;transform:translateY(10px)}20%{opacity:1}100%{opacity:0;transform:translateY(-36px)}}
+@media(max-width:900px){.slots{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:520px){.almas small{display:none}.loot{flex-direction:column;text-align:center}}
+@media(prefers-reduced-motion:reduce){.vit h2,.loot,#vit-ok,.toast{animation:none}}
 @media(max-width:900px){.passos{grid-template-columns:repeat(4,minmax(0,1fr))}.grade{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.escolha{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:620px){.top,.recursos .in{grid-template-columns:minmax(0,1fr)}.passos{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -121,6 +163,7 @@ li.proj+li,li+li.proj{border-top:0}
     <a href="#inicio" data-v="inicio">Início</a>
     <a href="#fullstack" data-v="fullstack">Full-stack</a>
     <a href="#itil" data-v="itil">ITIL e IA</a>
+    <span class="almas" title="Almas: cada item concluído rende almas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 0 2 1 3 2 3-1-3 0-6 1-8z"/></svg><span id="almas">0</span> <small id="nivel">Nível 1</small></span>
   </div>
 </nav>
 
@@ -150,6 +193,12 @@ li.proj+li,li+li.proj{border-top:0}
         </a>
       </div>
       <p class="salvo">Carregando progresso…</p>
+      <div class="reliq">
+        <h2>Relíquias</h2>
+        <p>Cada etapa tem um chefe. Derrote-o concluindo todos os itens e uma relíquia surpresa entra na sua coleção.</p>
+        <div class="slots" id="slots-fullstack"></div>
+        <div class="slots" id="slots-itil" style="margin-top:10px"></div>
+      </div>
     </div>
   </section>
 </div>
@@ -236,6 +285,12 @@ li.proj+li,li+li.proj{border-top:0}
   </section>
 </div>
 
+<div class="vit" id="vit" role="dialog" aria-modal="true" aria-labelledby="vit-t" hidden>
+  <div class="faixa"><p class="sub" id="vit-sub">Chefe derrotado</p><h2 id="vit-t"></h2></div>
+  <div class="loot" id="vit-loot"><div class="ic" id="vit-ic"></div><div><small>Item obtido</small><h3 id="vit-n"></h3><p id="vit-l"></p><p class="ganho" id="vit-a"></p></div></div>
+  <button type="button" id="vit-ok">Descansar na fogueira</button>
+</div>
+
 <script>
 {
 const P={
@@ -303,9 +358,48 @@ const idsDe=k=>fasesDe(k).flatMap(f=>f.i.map(([x])=>f.id+"-"+x));
 let feitos=new Set(), db=null; const ultimo={};
 try{feitos=new Set(JSON.parse(localStorage.getItem(K)||"[]"))}catch(e){}
 
+/* chefes e reliquias: b = chefe, n = reliquia, l = descricao, ic = icone */
+const R={
+ f0:{b:"Guardião do Primeiro Commit",n:"Anel do Versionamento",ic:"anel",l:"Forjado no primeiro commit. Quem o usa nunca perde o que fez: apenas volta no tempo."},
+ f1:{b:"Promessa, a Assíncrona",n:"Lâmina do Await",ic:"espada",l:"Espera o momento certo para cortar. Nunca antes de a resposta chegar."},
+ f2:{b:"O Tipo Sem Nome",n:"Escudo da Tipagem Estrita",ic:"escudo",l:"Detém o any e os erros antes que alcancem a produção."},
+ f3:{b:"Rei do JOIN Esquecido",n:"Chave do Índice",ic:"chave",l:"Abre qualquer tabela em milissegundos. Os reis antigos varriam a tabela inteira."},
+ f4:{b:"Sentinela da Porta 3000",n:"Frasco do Servidor Eterno",ic:"frasco",l:"Restaura a API sempre que ela cai. Beba com moderação em produção."},
+ f5:{b:"Hidra dos Re-renders",n:"Grimório dos Componentes",ic:"tomo",l:"Cada página reaproveita a anterior. Uma cabeça cortada não renasce sem motivo."},
+ f6:{b:"O Build que Caiu em Produção",n:"Brasa do Deploy",ic:"brasa",l:"Leva ao mundo o que vivia só no localhost. Arde enquanto houver usuários."},
+ f7:{b:"Recrutador das Mil Vagas",n:"Coroa do Júnior",ic:"coroa",l:"Muitos caíram no caminho. Você se levantou todas as vezes."},
+ i1:{b:"Arauto dos Sete Princípios",n:"Anel da Cadeia de Valor",ic:"anel",l:"Liga cada atividade ao valor entregue. Quem o usa nunca trabalha à toa."},
+ i2:{b:"Incidente Prioridade 1",n:"Escudo da Matriz",ic:"escudo",l:"Impacto e urgência gravados no metal. Nenhum chamado passa sem ser pesado."},
+ i3:{b:"A Causa Raiz Oculta",n:"Lâmina dos Cinco Porquês",ic:"espada",l:"Corta o sintoma e continua descendo, até encontrar o que estava escondido."},
+ i4:{b:"Fila de Chamados Infinita",n:"Tomo da Base de Conhecimento",ic:"tomo",l:"O que você resolveu uma vez, ninguém precisa resolver de novo."},
+ a1:{b:"A Alucinação",n:"Frasco da Revisão Humana",ic:"frasco",l:"Uma gota revela o que a máquina inventou. Nunca saia sem ele."},
+ a2:{b:"Guardião do Curso Inacabado",n:"Chave do Prompt",ic:"chave",l:"Contexto, exemplos e formato. Com ela, a máquina entende o que você quer."},
+ a3:{b:"A Tarefa Repetitiva Eterna",n:"Brasa da Automação",ic:"brasa",l:"Queima o trabalho repetido e devolve horas a quem a carrega."},
+ a4:{b:"O Primeiro Agent",n:"Coroa do Orquestrador",ic:"coroa",l:"Agora são as ferramentas que trabalham para você. Os dois caminhos se uniram."}
+};
+const IC={
+ anel:'<circle cx="32" cy="38" r="15" fill="none" stroke="currentColor" stroke-width="6"/><path d="M24 22 32 8 40 22 32 26Z" fill="currentColor"/>',
+ espada:'<path d="M46 6 58 6 58 18 30 46 18 34Z" fill="currentColor"/><path d="M14 30 34 50 30 54 10 34Z M14 44 20 50 10 60 4 54Z" fill="currentColor"/>',
+ escudo:'<path d="M32 4 54 12V30C54 44 44 54 32 60 20 54 10 44 10 30V12Z" fill="none" stroke="currentColor" stroke-width="5"/><path d="M32 16V48M20 28H44" stroke="currentColor" stroke-width="5"/>',
+ chave:'<circle cx="20" cy="20" r="12" fill="none" stroke="currentColor" stroke-width="6"/><path d="M28 28 56 56M44 44 50 38M50 50 56 44" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>',
+ frasco:'<path d="M26 4H38V18C48 22 54 30 54 40A22 22 0 0 1 10 40C10 30 16 22 26 18Z" fill="none" stroke="currentColor" stroke-width="5"/><path d="M14 40H50A18 18 0 0 1 14 40Z" fill="currentColor"/>',
+ tomo:'<path d="M10 10C18 6 26 6 32 12 38 6 46 6 54 10V54C46 50 38 50 32 56 26 50 18 50 10 54Z" fill="none" stroke="currentColor" stroke-width="5"/><path d="M32 12V56" stroke="currentColor" stroke-width="4"/>',
+ brasa:'<path d="M32 4C36 16 50 22 50 40A18 18 0 0 1 14 40C14 30 20 24 24 18 24 26 28 30 32 30 28 20 30 12 32 4Z" fill="currentColor"/>',
+ coroa:'<path d="M8 50 4 16 20 30 32 8 44 30 60 16 56 50Z" fill="currentColor"/><path d="M8 56H56" stroke="currentColor" stroke-width="5"/>'
+};
+const svg=ic=>`<svg viewBox="0 0 64 64" aria-hidden="true">${IC[ic]}</svg>`;
+const ordem={}, planoDe={};
+for(const k in P)fasesDe(k).forEach((f,i)=>{ordem[f.id]=i;planoDe[f.id]=k});
+const valor=fid=>100+50*ordem[fid];
+const faseDe=id=>fasesDe(planoDe[id.split("-")[0]]).find(f=>f.id===id.split("-")[0]);
+const completa=f=>f.i.every(([x])=>feitos.has(f.id+"-"+x));
+const almas=()=>[...feitos].reduce((s,x)=>{const fid=x.split("-")[0];return fid in ordem?s+valor(fid):s},0);
+const nivel=a=>1+Math.floor(Math.sqrt(a/150));
+
 const card=f=>`<section class="fase" id="${f.id}">
  <div class="cab"><h2>${f.n==="ITIL"||f.n==="IA"?"":f.n+": "}${f.t}</h2><span class="p" id="p-${f.id}"></span></div>
  <p class="d">${f.d}${f.tempo?` <span class="t">· ${f.tempo}</span>`:""}</p>
+ <p class="chefe">Chefe: <b>${R[f.id].b}</b></p>
  <ul class="lista">${f.i.map(([k,txt])=>{const id=f.id+"-"+k,c=txt.indexOf(":");return `<li${k==="p"?' class="proj"':""}><label><input type="checkbox" id="${id}" data-k="${id}"><span class="tx">${k==="p"?"<b>"+esc(txt.slice(0,c))+":</b>"+esc(txt.slice(c+1)):esc(txt)}</span></label></li>`}).join("")}</ul>
 </section>`;
 for(const k in P){
@@ -336,8 +430,25 @@ function render(){
     const b=document.createElement("b");
     if(prox){b.textContent="Próximo: ";hp.append(b,`${prox[0].t} · ${prox[1][1]}`)}
     else{b.textContent="Plano concluído!";hp.append(b)}
+    $("slots-"+k).innerHTML=fasesDe(k).map(f=>completa(f)
+      ?`<button type="button" data-rel="${f.id}">${svg(R[f.id].ic).replace("<svg","<svg class=\"ic\"")}<b>${R[f.id].n}</b><small>${f.t}</small></button>`
+      :`<button type="button" class="tranc" tabindex="-1" aria-disabled="true"><span class="ic">?</span><b>Relíquia oculta</b><small>Conclua: ${f.t}</small></button>`).join("");
   }
+  const a=almas(); $("almas").textContent=a.toLocaleString("pt-BR"); $("nivel").textContent="Nível "+nivel(a);
 }
+
+function vitoria(f,fim,ver){
+  const r=R[f.id];
+  $("vit-sub").textContent=ver?"Relíquia":fim?"Jornada concluída":"Chefe derrotado";
+  $("vit-t").textContent=ver?r.n:fim?(planoDe[f.id]==="fullstack"?"Você se tornou dev":"Plano cumprido"):r.b;
+  $("vit-ic").innerHTML=svg(r.ic);
+  $("vit-n").textContent=r.n; $("vit-l").textContent=r.l;
+  const soma=fasesDe(planoDe[f.id]).filter(x=>x.id===f.id)[0].i.length*valor(f.id);
+  $("vit-a").textContent=ver?`Obtida ao derrotar ${r.b}`:`+${soma.toLocaleString("pt-BR")} almas nesta etapa`;
+  $("vit-loot").hidden=false; $("vit").hidden=false; $("vit-ok").focus();
+}
+function fecharVit(){$("vit").hidden=true}
+function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),1700)}
 
 function status(t){for(const e of document.querySelectorAll(".salvo"))e.textContent=t}
 function local(){try{localStorage.setItem(K,JSON.stringify([...feitos]))}catch(e){}}
@@ -357,10 +468,19 @@ addEventListener("hashchange",mostrar);
 
 document.addEventListener("change",e=>{
   const c=e.target; if(!c.dataset||!c.dataset.k)return;
+  const f=faseDe(c.dataset.k), antes=completa(f);
   c.checked?feitos.add(c.dataset.k):feitos.delete(c.dataset.k);
   render(); salvar(c.dataset.k,c.checked);
+  if(c.checked){
+    if(!antes&&completa(f))vitoria(f,fasesDe(planoDe[f.id]).every(completa));
+    else toast(`+${valor(f.id)} almas`);
+  }
 });
+$("vit-ok").addEventListener("click",fecharVit);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("vit").hidden)fecharVit()});
 document.addEventListener("click",e=>{
+  const rel=e.target.closest("[data-rel]");
+  if(rel){vitoria(faseDe(rel.dataset.rel+"-x"),false,true);return}
   const ir=e.target.closest("[data-ir]");
   if(ir){$(ir.dataset.ir).scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});return}
   const l=e.target.closest("[data-limpar]");
