@@ -233,7 +233,7 @@ p,li,.tx{font-family:"EB Garamond",Georgia,serif}
     <span class="almas" id="moeda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 0 2 1 3 2 3-1-3 0-6 1-8z"/></svg><span id="almas">0</span> <small id="nivel">Nível 1</small></span>
     <span class="sons">
       <button type="button" id="b-som" aria-pressed="true" title="Efeitos sonoros" aria-label="Efeitos sonoros"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
-      <button type="button" id="b-amb" aria-pressed="false" title="Som ambiente (vento e drone)" aria-label="Som ambiente"><svg viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h8"/></svg></button>
+      <button type="button" id="b-amb" aria-pressed="false" title="Trilha de fundo (piano e violino)" aria-label="Trilha de fundo"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 9l11-2"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></button>
     </span>
   </div>
 </nav>
@@ -555,6 +555,45 @@ function aplicarTema(t){
 }
 document.querySelector(".fagulhas").innerHTML=Array.from({length:16},(_,i)=>`<i style="left:${(i*37+9)%100}%;--dx:${(i*53)%140-70}px;animation-delay:-${(i*2.3)%11}s;animation-duration:${9+(i*1.7)%7}s"></i>`).join("");
 
+/* trilha de fundo: piano e violino, melodia original em ré menor, sintetizada na hora.
+   Notas em número MIDI (60 = dó central). Melodias: [tempo de início, duração, nota], 4 tempos por compasso. */
+const TRILHA={
+ tempo:1.05, // segundos por tempo: maior = mais lento
+ acordes:[[38,45,50,53,57],[34,41,46,50,53],[43,50,55,58,62],[33,40,45,49,52],[41,48,53,57,60],[36,43,48,52,55],[43,50,55,58,62],[33,40,45,49,55]],
+ piano:[[[0,3,69],[3,1,65]],[[0,2,70],[2,2,65]],[[0,2,67],[2,1,70],[3,1,69]],[[0,4,64]],[[0,3,72],[3,1,69]],[[0,2,67],[2,2,64]],[[0,2,70],[2,1,67],[3,1,62]],[[0,2,64],[2,2,61]]],
+ violino1:[[[0,4,77]],[[0,2,74],[2,2,77]],[[0,3,79],[3,1,77]],[[0,2,76],[2,2,73]],[[0,3,81],[3,1,79]],[[0,2,79],[2,2,76]],[[0,2,74],[2,1,70],[3,1,74]],[[0,3,73],[3,1,76]]],
+ violino2:[[[0,4,74]],[[0,3,74],[3,1,72]],[[0,4,70]],[[0,2,69],[2,2,73]],[[0,4,72]],[[0,3,76],[3,1,74]],[[0,2,74],[2,2,70]],[[0,4,69]]]
+};
+const hz=n=>440*2**((n-69)/12);
+function notaPiano(c,saida,n,t,vol){
+  // cada harmônico some no seu ritmo, os agudos primeiro, como numa corda martelada
+  const f=hz(n), dur=Math.min(5.5,3.4*Math.sqrt(262/f));
+  [1,.42,.2,.1,.05].forEach((v,i)=>{const h=i+1,o=c.createOscillator(),g=c.createGain(),d=dur/(1+i*.55);
+    o.frequency.value=f*h*Math.sqrt(1+.0004*h*h);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*v,t+.006);g.gain.exponentialRampToValueAtTime(vol*v*.35,t+d*.25);g.gain.exponentialRampToValueAtTime(.00005,t+d);
+    o.connect(g).connect(saida);o.start(t);o.stop(t+d+.02)});
+}
+function notaViolino(c,saida,n,t,dur,vol){
+  // duas cordas serrilhadas, corpo do instrumento nos filtros e vibrato que entra aos poucos
+  const f=hz(n),fim=t+dur+.3,g=c.createGain(),lp=c.createBiquadFilter(),corpo=c.createBiquadFilter(),hp=c.createBiquadFilter();
+  hp.type="highpass";hp.frequency.value=180; corpo.type="peaking";corpo.frequency.value=520;corpo.Q.value=1.2;corpo.gain.value=5; lp.type="lowpass";lp.frequency.value=2300;lp.Q.value=.5;
+  const ata=Math.min(.38,dur*.3);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*.8,t+ata);g.gain.linearRampToValueAtTime(vol,t+dur*.6);g.gain.linearRampToValueAtTime(vol*.7,t+dur);g.gain.linearRampToValueAtTime(0,fim);
+  const vib=c.createOscillator(),vg=c.createGain(); vib.frequency.value=5.3; vg.gain.setValueAtTime(0,t);vg.gain.setValueAtTime(0,t+Math.min(.35,dur*.3));vg.gain.linearRampToValueAtTime(13,t+Math.min(1.3,dur*.9)); vib.connect(vg);
+  for(const [d,forca] of [[0,1],[5,.3]]){const o=c.createOscillator(),go=c.createGain(); go.gain.value=forca; o.type="sawtooth"; o.detune.value=d; vg.connect(o.detune);
+    o.frequency.setValueAtTime(f*.982,t);o.frequency.exponentialRampToValueAtTime(f,t+.12); o.connect(go).connect(hp); o.start(t);o.stop(fim+.02)}
+  hp.connect(corpo).connect(lp).connect(g).connect(saida); vib.start(t);vib.stop(fim+.02);
+}
+/* toca o compasso n a partir de t e devolve a duração. Ciclo de 24: piano só, violino, os dois juntos.
+   No tema Cinzas a trilha é mais grave e mais lenta. */
+function compasso(c,saida,n,t,grave){
+  const q=TRILHA.tempo*(grave?1.15:1), tom=grave?-3:0, i=n%8, parte=Math.floor(n/8)%3, ac=TRILHA.acordes[i], solta=()=>Math.random()*.018;
+  [0,1,2,3,4,3,2,1].forEach((k,j)=>notaPiano(c,saida,ac[k]+tom,t+j*q/2+solta(),(j?.032:.058)*(.85+Math.random()*.3)));
+  if(parte!==1)for(const [b,,m] of TRILHA.piano[i])notaPiano(c,saida,m+tom,t+b*q+solta(),.13);
+  if(parte)for(const [b,d,m] of TRILHA["violino"+parte][i])notaViolino(c,saida,m+tom,t+b*q,d*q,parte===1?.095:.07);
+  return 4*q;
+}
+
 /* sons sintetizados na hora com Web Audio (originais, sem arquivos) */
 const Som=(()=>{
   let ctx=null,saida=null,eco=null,amb=null;
@@ -613,15 +652,15 @@ const Som=(()=>{
     setAmbiente(v){ambiente=v;try{localStorage.setItem("planos-amb",v?"1":"0")}catch(e){}
       if(!iniciar())return; const t=ctx.currentTime;
       if(v&&!amb){
-        const g=ctx.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(1,t+3); g.connect(saida);
-        // vento: ruído num filtro que passeia devagar
-        const r=ruido(4); r.loop=true; const bp=ctx.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=500; bp.Q.value=.8;
-        const lfo=ctx.createOscillator(),lg=ctx.createGain(); lfo.frequency.value=.07; lg.gain.value=320; lfo.connect(lg).connect(bp.frequency);
-        const gv=ctx.createGain(); gv.gain.value=.05; r.connect(bp).connect(gv).connect(g); gv.connect(eco);
-        // drone grave e calmo
-        const ds=[55,82.41,110].map((f,i)=>{const o=ctx.createOscillator(),go=ctx.createGain();o.type=i?"sine":"triangle";o.frequency.value=f;o.detune.value=i*3;go.gain.value=[.05,.03,.015][i];o.connect(go).connect(g);go.connect(eco);o.start();return o});
-        r.start(); lfo.start(); amb={g,fontes:[r,lfo,...ds]};
-      }else if(!v&&amb){const a=amb;amb=null;a.g.gain.cancelScheduledValues(t);a.g.gain.setValueAtTime(a.g.gain.value,t);a.g.gain.linearRampToValueAtTime(0,t+1.2);setTimeout(()=>a.fontes.forEach(x=>{try{x.stop()}catch(e){}}),1400)}
+        const g=ctx.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(1,t+1.5); g.connect(saida);
+        const m=ctx.createGain(); m.gain.value=.6; g.connect(m).connect(eco);
+        amb={g,m,n:0,prox:t+.4};
+        // agenda um compasso de cada vez, sempre um pouco antes da hora
+        const agendar=()=>{const a=amb; if(!a)return;
+          if(a.prox<ctx.currentTime)a.prox=ctx.currentTime+.1;
+          while(a.prox<ctx.currentTime+2.5)a.prox+=compasso(ctx,a.g,a.n++,a.prox,tema==="cinzas")};
+        agendar(); amb.relogio=setInterval(agendar,500);
+      }else if(!v&&amb){const a=amb;amb=null;clearInterval(a.relogio);a.g.gain.cancelScheduledValues(t);a.g.gain.setValueAtTime(a.g.gain.value,t);a.g.gain.linearRampToValueAtTime(0,t+1.2);setTimeout(()=>{a.g.disconnect();a.m.disconnect()},1400)}
     }
   };
   return api;
