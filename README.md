@@ -1,6 +1,6 @@
 # Meus planos de estudo
 
-Painel pessoal com dois planos de estudo em formato de checklist, com tema neon cyberpunk:
+Painel pessoal com dois planos de estudo em formato de checklist, com dois temas de fantasia sombria à escolha (Dourado e Cinzas), cada um com seus próprios chefes e conquistas:
 
 - **Full-stack TypeScript:** trilha do zero até a primeira vaga júnior (Git, JavaScript, TypeScript, SQL/PostgreSQL, Node.js, React, deploy e procura de vaga).
 - **ITIL e IA:** diagnóstico técnico e gestão de incidentes com ITIL v4, e uso de IA no trabalho até a criação de um agent.
